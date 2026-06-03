@@ -1,0 +1,84 @@
+/* Inline Regen Extension — v1.8 */
+
+#inline-regen-panel {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    background: var(--black700, #1a1a2e);
+    border: 1px solid var(--grey700, #444);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.7);
+    font-family: inherit;
+    font-size: 0.83em;
+}
+
+#inline-regen-guidance {
+    width: 220px;
+    padding: 4px 8px;
+    background: var(--black600, #111);
+    border: 1px solid var(--grey600, #555);
+    border-radius: 5px;
+    color: var(--white500, #ddd);
+    font-family: inherit;
+    font-size: 1em;
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+#inline-regen-guidance:focus {
+    border-color: var(--grey400, #888);
+}
+
+#inline-regen-guidance::placeholder {
+    color: var(--grey600, #666);
+    font-style: italic;
+}
+
+#inline-regen-btn {
+    padding: 4px 10px;
+    background: var(--black500, #222);
+    color: var(--white500, #ddd);
+    border: 1px solid var(--grey600, #555);
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 1em;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+#inline-regen-btn:hover {
+    background: var(--black400, #333);
+    border-color: var(--grey400, #888);
+}
+
+#inline-regen-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.inline-regen-spinner {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--white500, #ddd);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: inline-regen-spin 0.7s linear infinite;
+    vertical-align: middle;
+}
+
+@keyframes inline-regen-spin {
+    to { transform: rotate(360deg); }
+}
+
+mark.inline-regen-highlight {
+    background: rgba(255, 255, 255, 0.15);
+    color: inherit;
+    border-radius: 2px;
+}

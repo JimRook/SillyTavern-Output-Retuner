@@ -1,0 +1,11 @@
+{
+    "display_name": "Output Retuner",
+    "loading_order": 10,
+    "js": "index.js",
+    "css": "style.css",
+    "author": "claude",
+    "version": "1.8.0",
+    "homePage": "",
+    "auto_update": false,
+    "minimum_client_version": "1.12.0"
+}
