@@ -1,5 +1,5 @@
 /**
- * Output Retuner — SillyTavern Extension  v1.8.0
+ * Output Retuner — SillyTavern Extension  v1.8.2
  *
  * Select any portion of an AI message and regenerate ONLY that fragment.
  * Optionally type a guidance note before triggering.
@@ -100,8 +100,6 @@ function getPanel() {
     guidanceInput.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); onRegenClick(); }
     });
-    // Suppress Edge's "Search in sidebar" which triggers on right-click and
-    // some keystroke combinations when the input is focused.
     guidanceInput.addEventListener('contextmenu', e => e.preventDefault());
 
     regenBtn = document.createElement('button');
@@ -116,8 +114,6 @@ function getPanel() {
 }
 
 // ─── Fake highlight ───────────────────────────────────────────────────────────
-// The browser drops the text selection when focus moves to the input field.
-// We inject a <mark> around the selected range to keep it visually highlighted.
 
 let highlightMark = null;
 
@@ -128,8 +124,6 @@ function applyHighlight(range) {
         highlightMark.className = 'inline-regen-highlight';
         range.surroundContents(highlightMark);
     } catch (_) {
-        // surroundContents fails if the range crosses element boundaries —
-        // in that case just skip the highlight, it's cosmetic only.
         highlightMark = null;
     }
 }
@@ -261,7 +255,30 @@ async function onRegenClick() {
         const prompt = 'Rewrite only the part between the markers:\n\n' +
                        ctxBefore + '[REGEN_START]' + selected + '[REGEN_END]' + ctxAfter;
 
-        const raw = await generateRaw({ systemPrompt, prompt });
+        // Token budget: ~4 chars/token, 3× headroom.
+        // Note: some ST backends ignore max_tokens from generateRaw and use the
+        // preset instead — the stop sequence below is the primary brake.
+        const estTokens = Math.max(50, Math.ceil(selected.length / 4) * 3);
+
+        // Stop sequence: the first 20 non-whitespace-leading characters of the
+        // text that follows the fragment. The model will halt the instant it
+        // starts writing that text, giving us a hard stop regardless of whether
+        // max_tokens is respected by the backend.
+        // Falls back to undefined if the selection is at the end of the message.
+        const stopSequence = ctxAfter.trimStart().slice(0, 20) || undefined;
+
+        // prefill anchors the assistant turn in CC mode (ignored in TC).
+        const prefill = selected.slice(0, 8);
+
+        LOG('generateRaw params:', { estTokens, stopSequence, prefill });
+
+        const raw = await generateRaw({
+            systemPrompt,
+            prompt,
+            prefill,
+            max_tokens: estTokens,
+            stop: stopSequence ? [stopSequence] : undefined,
+        });
         LOG('generateRaw returned:', JSON.stringify(raw));
 
         if (!raw || typeof raw !== 'string') {
@@ -305,7 +322,7 @@ async function onRegenClick() {
 
 export function onActivate() {
     getPanel();
-    LOG('v1.8.0 activated.');
+    LOG('v1.8.2 activated.');
 }
 
 export function onDisable() {
